@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Gradebook</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+
+
+
+
+
+  <style>
+    /* Chrome, */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Firefox */
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-slate-100 to-gray-200 min-h-screen p-6">
+
+  <div class="max-w-4xl mx-auto">
+
+    <!-- Title -->
+    <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center tracking-wide">
+      Gradebook
+    </h1>
+
+    <!-- Form -->
+    <div class="bg-white p-6 rounded-2xl shadow-lg mb-6 border border-gray-100">
+      <form method="post" action="/grades/add" class="grid gap-4">
+
+        <input name="studentName"
+          class="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-green-400"
+          placeholder="Tên sinh viên" required>
+
+        <input name="studentCode"
+          class="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-green-400"
+          placeholder="Mã số sinh viên" required>
+
+        <input name="className"
+          class="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-green-400"
+          placeholder="Lớp" required>
+
+        <input name="faculty"
+          class="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-green-400"
+          placeholder="Khoa" required>
+
+        <hr>
+        <hr>
+        <input name="subject"
+          class="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-green-400 focus:border-green-400 outline-none transition"
+          placeholder="Môn học" required>
+
+        <input name="attendance" type="number" step="0.1"
+          class="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-green-400"
+          placeholder="Chuyên cần (10%)" required>
+
+        <input name="regular" type="number" step="0.1"
+          class="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-green-400"
+          placeholder="Thường xuyên (25%)" required>
+
+        <input name="midterm" type="number" step="0.1"
+          class="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-green-400"
+          placeholder="Giữa kỳ (15%)" required>
+
+        <input name="final" type="number" step="0.1"
+          class="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-green-400"
+          placeholder="Cuối kỳ (50%)" required>
+
+        <button
+          class="bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg font-semibold transition shadow-md hover:shadow-lg">
+          Thêm môn
+        </button>
+
+      </form>
+    </div>
+
+    <!-- GPA -->
+    <div class="bg-white p-6 rounded-2xl shadow mb-6 text-center border">
+
+    <h2 class="text-lg text-gray-600 mb-4 font-medium">
+      Điểm trung bình (GPA)
+    </h2>
+
+    <div class="flex justify-center gap-10">
+
+      <!-- GPA hệ 10 -->
+      <div class="bg-green-50 px-6 py-3 rounded-xl shadow-sm">
+        <p class="text-sm text-gray-500 mb-1">Hệ 10</p>
+        <span class="text-3xl font-bold text-green-600">
+          <%= gpa %>
+        </span>
+      </div>
+
+      <!-- GPA hệ 4 -->
+      <div class="bg-blue-50 px-6 py-3 rounded-xl shadow-sm">
+        <p class="text-sm text-gray-500 mb-1">Hệ 4</p>
+        <span class="text-3xl font-bold text-blue-600">
+          <%= gpa4 %>
+        </span>
+      </div>
+
+    </div>
+
+  </div>
+
+    <!-- Table -->
+    <div class="bg-white rounded-2xl shadow overflow-hidden border">
+      <table class="w-full text-center">
+
+        <thead class="bg-gray-800 text-white">
+          <tr>
+            <th class="p-3">Tên SV</th>
+            <th class="p-3">MSSV</th>
+            <th class="p-3">Lớp</th>
+            <th class="p-3">Khoa</th>
+
+            <th class="p-3 font-semibold">Môn học</th>
+            <th class="p-3 font-semibold">Điểm tổng</th>
+            <th class="p-3 font-semibold">Xếp loại</th>
+            <th class="p-3 font-semibold">Hành động</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% grades.forEach(g => { %>
+            <tr class="border-b hover:bg-gray-50 transition duration-200">
+
+              <td class="p-3"><%= g.studentName %></td>
+              <td class="p-3"><%= g.studentCode %></td>
+              <td class="p-3"><%= g.className %></td>
+              <td class="p-3"><%= g.faculty %></td>
+
+              <td class="p-3 font-medium text-gray-700">
+                <%= g.subject %>
+              </td>
+
+              <td class="p-3 text-blue-600 font-semibold">
+                <%= g.total ? g.total.toFixed(2) : 0 %>
+              </td>
+
+              <td class="p-3">
+                <span class="
+                  px-3 py-1 rounded-full text-white text-sm font-semibold
+                  <%= g.gradeLetter === 'A' ? 'bg-green-500' :
+                      g.gradeLetter === 'B' ? 'bg-blue-500' :
+                      g.gradeLetter === 'C' ? 'bg-yellow-500' :
+                      'bg-red-500' %>
+                ">
+                  <%= g.gradeLetter %>
+                </span>
+              </td>
+
+              <td class="p-3">
+                <a href="/grades/delete/<%= g._id %>"
+                  class="bg-red-500 hover:bg-red-600 text-white px-4 py-1 rounded-lg text-sm transition shadow hover:shadow-md">
+                  Xóa
+                </a>
+              </td>
+
+            </tr>
+          <% }) %>
+        </tbody>
+
+      </table>
+    </div>
+
+  </div>
+
+</body>
+</html>
